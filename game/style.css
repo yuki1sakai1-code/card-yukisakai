@@ -10713,11 +10713,10 @@ body.theme-cyber .zone-body,
 body[data-theme="cyber"] .zone-body,
 body.field-cyber .zone-body {
   border: 1px solid var(--neo-primary-border) !important;
-  background: rgba(4, 20, 52, 0.45) !important;
+  background: rgba(4, 20, 52, 0.72) !important;
   box-shadow:
     0 0 10px rgba(0, 229, 255, calc(0.28 * var(--neo-glow, 1))),
     inset 0 0 8px rgba(0, 229, 255, calc(0.16 * var(--neo-glow, 1))) !important;
-  backdrop-filter: blur(1.5px);
   transition: all 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 body.theme-cyber .lane:hover,
@@ -10903,11 +10902,17 @@ body.field-cyber .hand-zone .zone-label {
   letter-spacing: 1px;
 }
 
-/* ---------- フィールド全体の発光感度 ---------- */
-body.theme-cyber .field-image-wrap,
-body[data-theme="cyber"] .field-image-wrap,
-body.field-cyber .field-image-wrap {
-  filter: drop-shadow(0 0 24px rgba(0, 229, 255, 0.12));
+/* ---------- フィールド全体の発光感度 ----------
+   ※ filter: drop-shadow() は3D変換中にサブツリー全体を毎フレーム再描画させ、
+     傾き・奥行きスライダー操作時のかくつき（再描画コスト）を悪化させるため
+     適用しない。発光は各スロット側の box-shadow で表現する。 */
+
+/* ---------- 傾きスライダー操作中は遷移を短くして追従性を上げる ----------
+   .field-tilt の transition は .45s。ドラッグ中に毎ティック再始動すると
+   追従が遅れてカクついて見えるため、入力中だけ 0.09s に縮め、
+   離した瞬間（change）に .45s のイージングで吸い付くよう戻す。 */
+body.field-3d.tilt-scrubbing .field-tilt {
+  transition-duration: 0.09s !important;
 }
 
 /* ============================================================

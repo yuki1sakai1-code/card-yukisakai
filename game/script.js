@@ -6382,7 +6382,16 @@
       var rounded = Math.round(d);
       document.body.dataset.tilt = String(rounded);
       document.body.classList.toggle('tilt-20-plus', d >= 18);
-      if (typeof adjustFieldDiagonalLayout === 'function') adjustFieldDiagonalLayout();
+      if (typeof adjustFieldDiagonalLayout === 'function') {
+        // スライダードラッグ中は input イベントが高頻度で飛ぶため、
+        // getBoundingClientRect を伴う重なり補正は rAF で1フレーム1回に間引く
+        if (!applyTiltVar._adjRaf) {
+          applyTiltVar._adjRaf = requestAnimationFrame(function () {
+            applyTiltVar._adjRaf = null;
+            adjustFieldDiagonalLayout();
+          });
+        }
+      }
       // 角度を変えたら、相手の山札・墓地が隠れないよう倍率と位置（ナレーター含む）も合わせて調整する
       // （傾きのアニメーション .45s が終わってから正しい位置を測り直す）
       if (typeof FieldCamera !== 'undefined' && FieldCamera && FieldCamera.refit) {
@@ -6407,7 +6416,7 @@
       if (depthRange) depthRange.value = px;
       if (depthValue) depthValue.textContent = px + 'px';
     }
-    function setZoom(pct) {
+    function setZoom(pct, animate) {
       var minPct = 100;
       pct = Math.max(minPct, Math.min(200, Number(pct) || DEFAULTS.zoom));
       if (zoomRange) {
@@ -6416,7 +6425,9 @@
       }
       if (zoomValue) zoomValue.textContent = pct + '%';
       if (FieldCamera && typeof FieldCamera.setBaseScale === 'function') {
-        FieldCamera.setBaseScale(pct / 100);
+        // ドラッグ中（input）はアニメーション無しで即時反映し、
+        // 離した時（change）だけ滑らかに吸い付かせる
+        FieldCamera.setBaseScale(pct / 100, animate !== false);
       }
     }
 
@@ -6496,15 +6507,34 @@
         setTilt(b.dataset.angle);
       });
     });
-    if (tiltRange) tiltRange.addEventListener('input', function () { setTilt(tiltRange.value); });
-    if (depthRange) depthRange.addEventListener('input', function () {
-      userAdjustedDepth = true;
-      setDepth(depthRange.value);
-    });
+    if (tiltRange) {
+      tiltRange.addEventListener('input', function () {
+        // ドラッグ中は遷移を短くしてスライダーへ追従（かくつき防止）
+        document.body.classList.add('tilt-scrubbing');
+        setTilt(tiltRange.value);
+      });
+      tiltRange.addEventListener('change', function () {
+        document.body.classList.remove('tilt-scrubbing');
+      });
+    }
+    if (depthRange) {
+      depthRange.addEventListener('input', function () {
+        userAdjustedDepth = true;
+        // 傾きと同様、ドラッグ中は遷移を短くして追従性を上げる
+        document.body.classList.add('tilt-scrubbing');
+        setDepth(depthRange.value);
+      });
+      depthRange.addEventListener('change', function () {
+        document.body.classList.remove('tilt-scrubbing');
+      });
+    }
     if (zoomRange) {
       zoomRange.addEventListener('input', function () {
         userAdjustedZoom = true;
-        setZoom(zoomRange.value);
+        setZoom(zoomRange.value, false);
+      });
+      zoomRange.addEventListener('change', function () {
+        setZoom(zoomRange.value, true);
       });
     }
     if (bgOpacityRange) {
@@ -6775,13 +6805,14 @@
     setTimeout(refit, 800);
 
     // 設定画面のスライダー（CAMERA ZOOM）からのみ倍率変更を許可
-    function setBaseScale(scale) {
+    // animate=false のときはトランジション無しで即時反映（スライダードラッグ用）
+    function setBaseScale(scale, animate) {
       var minScale = getMinScale();
       scale = Math.max(minScale, Math.min(MAX_SCALE, scale));
       baseScale = scale;
       state.scale = scale; state.tx = 0; state.ty = 0;
       clamp();
-      apply(true);
+      apply(animate !== false);
     }
 
     return {
