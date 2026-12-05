@@ -1234,7 +1234,7 @@
       var card = fieldSlots[i];
       var selAtk = !!card && isHorseSelect && canAttackThisTurn(card);
       var sel = card && (selAtk || (ADVANCED && isGuardSel && canGuardWith(card)));
-      var cls = 'field-slot' + (sel ? ' is-selectable' : '') + (card && field && card.id === field.id ? ' is-active' : '');
+      var cls = 'field-slot slot-item monster-slot' + (sel ? ' is-selectable' : '') + (card && field && card.id === field.id ? ' is-active' : '');
       var inner;
       if (card) {
         var badge = selAtk ? '<div class="field-reuse-badge">' + iconImg('reload', 'img-icon-inline') + 'タップでバトル</div>' :
@@ -1265,7 +1265,7 @@
     var html = '';
     for (var i = 0; i < SLOT_COUNT; i++) {
       var card = cpuSlots[i];
-      html += '<div class="field-slot" data-slot="' + i + '">' +
+      html += '<div class="field-slot slot-item monster-slot" data-slot="' + i + '">' +
         (card ? slotMiniHtml(card) : '<div class="field-placeholder field-placeholder-opp"></div>') + '</div>';
     }
     body.innerHTML = html;
@@ -1332,7 +1332,7 @@
     wrap.innerHTML = LANES.map(function (lane) {
       var isActive = active && lane.key === active.key;
       var isEmpty = lane.count <= 0;
-      var cls = 'lane' + (isEmpty ? ' empty' : '') + (isActive ? ' active' : '');
+      var cls = 'lane slot-item spell-slot lane-slot' + (isEmpty ? ' empty' : '') + (isActive ? ' active' : '');
       var t = Math.max(0, Math.min(1, lane.count / maxLaneCount));
       // カードが1枚もない状態（配布前・引き切った後）は、うっすらカード裏面が
       // 見えてしまわないよう、カード画像自体を出さない空の枠にする
@@ -1370,7 +1370,7 @@
     wrap.innerHTML = CPU_LANES.map(function (lane) {
       var isActive = active && lane.key === active.key;
       var isEmpty = lane.count <= 0;
-      var cls = 'opp-lane' + (isEmpty ? ' empty' : '') + (isActive ? ' active' : '');
+      var cls = 'opp-lane slot-item spell-slot lane-slot' + (isEmpty ? ' empty' : '') + (isActive ? ' active' : '');
       var t = Math.max(0, Math.min(1, lane.count / maxLaneCount));
       var stackHtml = isEmpty ? '' :
         '<div class="lane-stack" style="--stack-t:' + t.toFixed(2) + '">' +
@@ -1458,6 +1458,8 @@
   function updateOpponentHandDisplay() {
     var el = $('opponent-hand-count');
     if (el) el.textContent = opponentHandCount;
+    var el2 = $('opp-hand-num');
+    if (el2) el2.textContent = opponentHandCount;
   }
 
   function setZoneActive(zoneId, active) {

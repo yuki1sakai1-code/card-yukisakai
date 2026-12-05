@@ -10909,3 +10909,74 @@ body[data-theme="cyber"] .field-image-wrap,
 body.field-cyber .field-image-wrap {
   filter: drop-shadow(0 0 24px rgba(0, 229, 255, 0.12));
 }
+
+/* ============================================================
+   neo-game 構造クラス（field-stage / field-half / zone-row /
+   slot-item / monster-slot / spell-slot / lane-slot / monster-row）
+   index.html のフィールドDOMと同じ階層・命名に揃えるための土台。
+   ============================================================ */
+.slot-item { position: relative; }
+.zone-row { display: flex; align-items: stretch; }
+
+/* ---------- 相手手札スロット（neo-game の zone-opp-hand 相当） ---------- */
+#zone-opp-hand {
+  pointer-events: none;
+  border: 1.5px solid rgba(255, 140, 150, .6);
+  border-radius: 10px;
+  background:
+    radial-gradient(120% 140% at 50% 0%, rgba(255, 100, 120, .16), transparent 65%),
+    rgba(30, 14, 26, .75);
+  box-shadow: inset 0 0 14px rgba(255, 100, 120, .2), 0 0 10px rgba(255, 80, 100, .25);
+}
+#zone-opp-hand .opp-hand-num {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Orbitron', 'Zen Kaku Gothic New', sans-serif;
+  font-size: clamp(20px, 5.5vw, 30px);
+  font-weight: 800;
+  color: #ffd9e0;
+  text-shadow: 0 0 12px rgba(255, 100, 120, .55), 0 1px 3px rgba(0, 0, 0, .8);
+  pointer-events: none;
+}
+body.theme-cyber #zone-opp-hand,
+body[data-theme="cyber"] #zone-opp-hand,
+body.field-cyber #zone-opp-hand {
+  border-color: var(--neo-primary-border);
+  background:
+    radial-gradient(120% 140% at 50% 0%, rgba(0, 229, 255, .18), transparent 65%),
+    rgba(8, 26, 52, .75);
+  box-shadow: inset 0 0 14px rgba(0, 229, 255, .22), 0 0 12px rgba(0, 229, 255, .3);
+}
+body.theme-cyber #zone-opp-hand .opp-hand-num,
+body[data-theme="cyber"] #zone-opp-hand .opp-hand-num,
+body.field-cyber #zone-opp-hand .opp-hand-num {
+  color: var(--neo-text-main);
+  text-shadow: 0 0 12px var(--neo-primary-glow), 0 1px 3px rgba(0, 0, 0, .8);
+}
+
+/* ---------- モンスター行のスタッガード（neo-game monster-row-staggered） ----------
+   3枠以上のときだけ効くよう、2番目・3番目のスロットだけを上下にずらす。
+   1枠（通常ルール）では nth-child(1) のみなので影響しない。 */
+body.field-cyber .board3 .field-body .field-slot:nth-child(2),
+body[data-theme="cyber"] .board3 .field-body .field-slot:nth-child(2),
+body.theme-cyber .board3 .field-body .field-slot:nth-child(2) {
+  transform: translateY(-5%);
+}
+body.field-cyber .board3 .field-body .field-slot:nth-child(3),
+body[data-theme="cyber"] .board3 .field-body .field-slot:nth-child(3),
+body.theme-cyber .board3 .field-body .field-slot:nth-child(3) {
+  transform: translateY(5%);
+}
+body.field-cyber .board3 .field-body-opp .field-slot:nth-child(2),
+body[data-theme="cyber"] .board3 .field-body-opp .field-slot:nth-child(2),
+body.theme-cyber .board3 .field-body-opp .field-slot:nth-child(2) {
+  transform: translateY(5%);
+}
+body.field-cyber .board3 .field-body-opp .field-slot:nth-child(3),
+body[data-theme="cyber"] .board3 .field-body-opp .field-slot:nth-child(3),
+body.theme-cyber .board3 .field-body-opp .field-slot:nth-child(3) {
+  transform: translateY(-5%);
+}

@@ -233,14 +233,15 @@
           </div>
           <!-- フィールドカード背景（field-image-wrapの背景として設置） -->
           <div class="field-situation-bg" id="field-situation-bg"></div>
-          <!-- 盤面：お互いにモンスター置き場3枠 + 墓地／アイテム／デッキ -->
-          <div class="board3" id="board3">
-            <div class="side side-opp">
-              <div class="util-row util-row-opp">
-                <div class="overlay ov-opp-deck" id="zone-opp-deck">
+          <!-- 盤面：neo-game 準拠 field-stage > field-half > zone-row > slot-item 構造
+               （モンスター置き場3枠 + 墓地／アイテム／デッキ／相手手札） -->
+          <div class="board3 field-stage" id="board3">
+            <div class="field-half opponent-field side side-opp">
+              <div class="zone-row util-row util-row-opp">
+                <div class="slot-item overlay ov-opp-deck" id="zone-opp-deck">
                   <div class="opp-lanes" id="opp-lanes"></div>
                 </div>
-                <div class="overlay ov-opp-item" id="zone-opp-item">
+                <div class="slot-item overlay ov-opp-item" id="zone-opp-item">
                   <div class="farm-pile item-pile item-pile-opp" id="opp-item-pile"></div>
                   <div class="zone-tag">お助けカード置き場</div>
                   <div class="slot-frame" aria-hidden="true">
@@ -248,7 +249,7 @@
               <span class="slot-bracket bl"></span><span class="slot-bracket br"></span>
             </div>
                 </div>
-                <div class="overlay ov-opp-farm" id="zone-opp-farm">
+                <div class="slot-item overlay ov-opp-farm" id="zone-opp-farm">
                   <div class="farm-pile farm-pile-opp" id="opp-farm-pile"></div>
                   <div class="farm-badge" id="opp-farm-count">0</div>
                   <div class="zone-tag">墓地</div>
@@ -257,18 +258,26 @@
               <span class="slot-bracket bl"></span><span class="slot-bracket br"></span>
             </div>
                 </div>
+                <div class="slot-item overlay ov-opp-hand" id="zone-opp-hand">
+                  <div class="opp-hand-num" id="opp-hand-num">0</div>
+                  <div class="zone-tag">手札</div>
+                  <div class="slot-frame" aria-hidden="true">
+              <span class="slot-bracket tl"></span><span class="slot-bracket tr"></span>
+              <span class="slot-bracket bl"></span><span class="slot-bracket br"></span>
+            </div>
+                </div>
               </div>
-              <div class="mon-zone mon-zone-opp" id="zone-opp-field">
+              <div class="monster-row mon-zone mon-zone-opp" id="zone-opp-field">
                 <div class="field-body field-body-opp" id="field-body-opp"></div>
               </div>
             </div>
             <div class="guard-stage" id="field-guard-stage"></div>
-            <div class="side side-me">
-              <div class="overlay ov-field mon-zone" id="zone-field">
+            <div class="field-half player-field side side-me">
+              <div class="monster-row mon-zone ov-field" id="zone-field">
                 <div class="field-body" id="field-body"></div>
               </div>
-              <div class="util-row">
-                <div class="overlay ov-farm" id="zone-farm">
+              <div class="zone-row util-row">
+                <div class="slot-item overlay ov-farm" id="zone-farm">
                   <div class="farm-pile" id="farm-pile"></div>
                   <div class="farm-badge" id="farm-count">0</div>
                   <div class="zone-tag">墓地</div>
@@ -277,7 +286,7 @@
               <span class="slot-bracket bl"></span><span class="slot-bracket br"></span>
             </div>
                 </div>
-                <div class="overlay ov-item" id="zone-item">
+                <div class="slot-item overlay ov-item" id="zone-item">
                   <div class="farm-pile item-pile" id="item-pile"></div>
                   <div class="zone-tag">お助けカード置き場</div>
                   <div class="slot-frame" aria-hidden="true">
@@ -285,7 +294,7 @@
               <span class="slot-bracket bl"></span><span class="slot-bracket br"></span>
             </div>
                 </div>
-                <div class="overlay ov-deck" id="zone-deck">
+                <div class="slot-item overlay ov-deck" id="zone-deck">
                   <div class="lanes" id="lanes"></div>
                 </div>
               </div>

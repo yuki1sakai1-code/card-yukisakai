@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noodp, noimageindex">
+  <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+  <meta name="googlebot-news" content="noindex">
+  <meta name="bingbot" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="Baiduspider" content="noindex, nofollow">
+  <meta name="Slurp" content="noindex, nofollow">
+  <meta name="DuckDuckBot" content="noindex, nofollow">
+  <title>DRAGON AND WIZARDS — あそびかたチュートリアル</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Orbitron:wght@500;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=120">
+  <link rel="stylesheet" href="style-advanced.css?v=9">
+  <script type="importmap">
+{
+    "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+    }
+}
+</script>
+</head>
+
+<body class="field-3d field-cyber">
+  <canvas id="three-bg"></canvas>
+  <div id="bg-dimmer" class="bg-dimmer" aria-hidden="true"></div>
+  <div class="app">
+    <!-- neo-game style overlays: 環境光グロー＋スキャンライン -->
+    <div class="neo-ambient-glow" aria-hidden="true"></div>
+    <div class="neo-scanlines" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <div class="brand">DRAGON<span>AND WIZARDS</span></div>
+      <div class="track-wrap">
+        <div class="track-meta">
+          <span class="track-badge"><span class="badge-dot"></span>自分のHP</span>
+          <div class="step-label" id="step-label">
+            <span class="step-prefix">HP</span>
+            <span class="step-current" id="step-current">30</span>
+            <span class="step-slash">/</span>
+            <span class="step-total" id="step-total">30</span>
+          </div>
+        </div>
+        <div class="track">
+          <div class="track-grid"></div>
+          <div class="track-fill" id="track-fill" style="width:100%">
+            <span class="track-head-glow"></span>
+          </div>
+          <div class="track-horse" id="track-horse" style="left:100%">
+            <span class="horse-pin-body">
+              <span class="horse-icon">▼</span>
+            </span>
+            <span class="horse-pin-arrow"></span>
+          </div>
+          <div class="track-flag" id="track-flag" title="HP 0 で敗北">
+            <span class="flag-icon"><img src="images/icon-flag.svg" alt="GOAL" class="img-icon"></span>
+          </div>
+        </div>
+      </div>
+      <div class="topbar-menu" id="topbar-menu">
+        <button class="settings-gear" id="settings-gear" type="button" title="設定"><span class="settings-gear-emoji" aria-hidden="true">⚙️</span><span class="full-label"> 設定</span></button>
+      </div>
+    </header>
+
+    <!-- neo-game style quick toolbar (TILT presets) -->
+    <div class="neo-quick-bar" id="neo-quick-bar">
+      <div class="quick-btn-group">
+        <span class="group-label">TILT</span>
+        <button class="angle-btn" data-neo-angle="10" type="button">10°</button>
+        <button class="angle-btn" data-neo-angle="20" type="button">20°</button>
+        <button class="angle-btn" data-neo-angle="30" type="button">30°</button>
+      </div>
+      <button class="cyber-btn" id="neo-open-settings" type="button" title="視点・カメラ設定">⚙ VIEW</button>
+    </div>
+
+    <div class="settings-overlay" id="settings-overlay">
+      <div class="settings-panel">
+        <div class="settings-head">
+          <div class="settings-title">SETTINGS / 設定</div>
+          <button class="settings-close" id="settings-close" type="button" aria-label="閉じる"><img src="images/icon-close.svg" alt="閉じる" class="img-icon"></button>
+        </div>
+
+        <div class="settings-tabs" role="tablist">
+          <button class="settings-tab-btn active" data-tab="game" type="button" role="tab" aria-selected="true"><img src="images/icon-gamepad.svg" alt="" class="img-icon img-icon-inline">ゲーム設定</button>
+          <button class="settings-tab-btn" data-tab="camera" type="button" role="tab" aria-selected="false"><img src="images/icon-camera.svg" alt="" class="img-icon img-icon-inline">視点・カメラ</button>
+        </div>
+
+        <div class="settings-body">
+          <!-- TAB 1: ゲーム設定 (モード・テーマ・BGM) -->
+          <div class="settings-tab-content active" data-tab="game" id="settings-tab-game" role="tabpanel">
+            <div class="settings-group">
+              <div class="settings-label">プレイモード</div>
+              <div class="mode-switch" id="mode-switch" role="group" aria-label="プレイモード切り替え">
+                <button class="mode-opt active" data-mode="tutorial" type="button">Tutorial</button>
+                <button class="mode-opt" data-mode="manual" type="button">Manual</button>
+              </div>
+              <div class="settings-desc">チュートリアル進行、または自由対戦（マニュアル操作）を選択できます。</div>
+            </div>
+
+            <div class="settings-group">
+              <div class="settings-label">背景・UIテーマ</div>
+              <div class="theme-switch" id="theme-switch" role="group" aria-label="テーマ切り替え">
+                <button class="theme-opt active" data-theme="cyber" type="button">Cyber (電脳)</button>
+                <button class="theme-opt" data-theme="dark" type="button">Dark (標準)</button>
+                <button class="theme-opt" data-theme="racetrack" type="button">Arena (闘技場)</button>
+              </div>
+              <div class="settings-desc">3D電脳空間「Cyber」、ダーク「Dark」、砂と石壁と松明の闘技場「Arena」など背景テーマを選択できます。</div>
+            </div>
+
+            <div class="settings-group">
+              <div class="settings-label">ポップアップ・バナーの配色</div>
+              <div class="theme-switch" id="popup-style-switch" role="group" aria-label="ポップアップ配色切り替え">
+                <button class="theme-opt active" data-popup-style="white" type="button">White (白)</button>
+                <button class="theme-opt" data-popup-style="dark" type="button">Dark (黒)</button>
+              </div>
+              <div class="settings-desc">確認ポップアップや結果バナーの配色を、白ベースまたは黒ベース（ゴールド枠）から選べます。初期値は白です。</div>
+            </div>
+
+            <div class="settings-group">
+              <div class="settings-row">
+                <span>背景・フィールドの濃さ</span>
+                <span class="settings-value" id="bg-opacity-value">80%</span>
+              </div>
+              <input type="range" id="bg-opacity-range" min="10" max="100" value="80" step="5">
+              <div class="settings-desc">背景や盤面全体の模様・光を薄くして、カードや枠を見やすくします。</div>
+            </div>
+
+            <div class="settings-group">
+              <div class="settings-label">BGM (サウンド)</div>
+              <button class="bgm-toggle settings-bgm-toggle" id="bgm-toggle" type="button" title="BGM切替"><img src="images/icon-sound-on.svg" alt="" class="img-icon img-icon-inline" id="bgm-toggle-icon"><span id="bgm-toggle-text">BGM (ON)</span></button>
+              <div class="settings-desc">ゲームプレイ中のBGM（サウンド）のON / OFFを切り替えます。</div>
+            </div>
+          </div>
+
+          <!-- TAB 2: 視点・カメラ設定 -->
+          <div class="settings-tab-content" data-tab="camera" id="settings-tab-camera" role="tabpanel">
+            <div class="settings-group">
+              <div class="settings-label">視点プリセット</div>
+              <div class="preset-grid" id="tilt-select">
+                <button class="preset-btn tilt-opt" data-angle="0" type="button">0°(真上・平面)</button>
+                <button class="preset-btn tilt-opt active" data-angle="10" type="button">10°(標準)</button>
+                <button class="preset-btn tilt-opt" data-angle="25" type="button">25°(奥行き重視)</button>
+              </div>
+            </div>
+            <div class="settings-group">
+              <div class="settings-row">
+                <span>3D TILT (傾き微調整)</span>
+                <span class="settings-value" id="tilt-value">10°</span>
+              </div>
+              <input type="range" id="tilt-range" min="0" max="60" value="10" step="1">
+            </div>
+            <div class="settings-group">
+              <div class="settings-row">
+                <span>FIELD DEPTH (奥行きパース)</span>
+                <span class="settings-value" id="depth-value">1300px</span>
+              </div>
+              <input type="range" id="depth-range" min="500" max="3000" value="1300" step="50">
+            </div>
+            <div class="settings-group">
+              <div class="settings-row">
+                <span>CAMERA ZOOM (倍率)</span>
+                <span class="settings-value" id="zoom-value">113%</span>
+              </div>
+              <input type="range" id="zoom-range" min="100" max="200" value="113" step="1">
+            </div>
+            <div class="settings-group">
+              <label class="settings-toggle-row">
+                <span>タッチ/マウス 3Dチルト [縦軸のみ]</span>
+                <input type="checkbox" id="touch-tilt-toggle" checked>
+              </label>
+            </div>
+
+            <button class="settings-reset" id="settings-reset" type="button">視点をリセット</button>
+          </div>
+        </div>
+
+        <!-- SETTINGS FOOTER: スタート画面に戻る -->
+        <div class="settings-footer">
+          <button class="settings-return-btn" id="btn-return-start" type="button">
+            <svg class="img-icon img-icon-inline" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="vertical-align:-2px;margin-right:6px;"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>スタート画面に戻る
+          </button>
+          <div class="settings-desc" style="text-align:center;margin-top:6px;">対戦を終了してスタート画面（タイトル）に戻ります</div>
+        </div>
+      </div>
+    </div>
+
+    <main class="board" id="board">
+      <div id="closeup-layer">
+        <div class="closeup-label" id="closeup-label"></div>
+        <div class="closeup-card" id="closeup-card"></div>
+        <div class="closeup-toast" id="closeup-toast"></div>
+        <div class="closeup-close-hint">タップ / クリックで閉じる</div>
+      </div>
+      <section class="opponent-strip" id="zone-opponent">
+        <div class="opponent-avatar">
+          <img src="images/opponent-avatar.jpg" alt="CPU" class="opponent-avatar-img">
+        </div>
+        <div class="opponent-meta">
+          <div class="opponent-name">あいて</div>
+          <div class="opponent-sub">CPU プレイヤー</div>
+          <div class="hp-meter hp-opp" id="hp-opp"><span class="hp-label">HP</span><div class="hp-bar"><div class="hp-fill" id="hp-opp-fill"></div></div><span class="hp-num"><b id="hp-opp-text">30</b>/30</span></div>
+        </div>
+        <div class="opponent-hand-area" id="opponent-hand-display">手札: <span class="count"
+            id="opponent-hand-count">0</span>枚</div>
+        <div class="opponent-bubble" id="opponent-bubble"></div>
+        <div class="field-status" id="field-status" hidden></div>
+      </section>
+
+      <div class="field-tilt" id="field-tilt">
+        <div class="field-aura"></div>
+        <div class="field-image-wrap" id="field-image-wrap">
+          <div class="field-splash-bg" id="field-splash-bg">
+            <canvas id="field-splash-canvas" class="field-splash-canvas"></canvas>
+            <!-- 闘技場テーマ用の装飾（観客席・松明・中央紋章。Arena以外では非表示） -->
+            <div class="arena-decor" aria-hidden="true">
+              <i class="arena-stands arena-stands-top"></i>
+              <i class="arena-stands arena-stands-bottom"></i>
+              <i class="arena-emblem"></i>
+              <i class="arena-torch arena-torch-tl"></i>
+              <i class="arena-torch arena-torch-tr"></i>
+              <i class="arena-torch arena-torch-bl"></i>
+              <i class="arena-torch arena-torch-br"></i>
+            </div>
+          </div>
+          <!-- フィールドカード背景（field-image-wrapの背景として設置） -->
+          <div class="field-situation-bg" id="field-situation-bg"></div>
+          <!-- 盤面：お互いにモンスター置き場3枠 + 墓地／アイテム／デッキ -->
+          <div class="board3" id="board3">
+            <div class="side side-opp">
+              <div class="util-row util-row-opp">
+                <div class="overlay ov-opp-deck" id="zone-opp-deck">
+                  <div class="opp-lanes" id="opp-lanes"></div>
+                </div>
+                <div class="overlay ov-opp-item" id="zone-opp-item">
+                  <div class="farm-pile item-pile item-pile-opp" id="opp-item-pile"></div>
+                  <div class="zone-tag">お助けカード置き場</div>
+                  <div class="slot-frame" aria-hidden="true">
+              <span class="slot-bracket tl"></span><span class="slot-bracket tr"></span>
+              <span class="slot-bracket bl"></span><span class="slot-bracket br"></span>
+            </div>
+                </div>
+                <div class="overlay ov-opp-farm" id="zone-opp-farm">
+                  <div class="farm-pile farm-pile-opp" id="opp-farm-pile"></div>
+                  <div class="farm-badge" id="opp-farm-count">0</div>
+                  <div class="zone-tag">墓地</div>
+                  <div class="slot-frame" aria-hidden="true">
+              <span class="slot-bracket tl"></span><span class="slot-bracket tr"></span>
+              <span class="slot-bracket bl"></span><span class="slot-bracket br"></span>
+            </div>
+                </div>
+              </div>
+              <div class="mon-zone mon-zone-opp" id="zone-opp-field">
+                <div class="field-body field-body-opp" id="field-body-opp"></div>
+              </div>
+            </div>
+            <div class="guard-stage" id="field-guard-stage"></div>
+            <div class="side side-me">
+              <div class="overlay ov-field mon-zone" id="zone-field">
+                <div class="field-body" id="field-body"></div>
+              </div>
+              <div class="util-row">
+                <div class="overlay ov-farm" id="zone-farm">
+                  <div class="farm-pile" id="farm-pile"></div>
+                  <div class="farm-badge" id="farm-count">0</div>
+                  <div class="zone-tag">墓地</div>
+                  <div class="slot-frame" aria-hidden="true">
+              <span class="slot-bracket tl"></span><span class="slot-bracket tr"></span>
+              <span class="slot-bracket bl"></span><span class="slot-bracket br"></span>
+            </div>
+                </div>
+                <div class="overlay ov-item" id="zone-item">
+                  <div class="farm-pile item-pile" id="item-pile"></div>
+                  <div class="zone-tag">お助けカード置き場</div>
+                  <div class="slot-frame" aria-hidden="true">
+              <span class="slot-bracket tl"></span><span class="slot-bracket tr"></span>
+              <span class="slot-bracket bl"></span><span class="slot-bracket br"></span>
+            </div>
+                </div>
+                <div class="overlay ov-deck" id="zone-deck">
+                  <div class="lanes" id="lanes"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- コマンドバー（フィールドカード置き場とデッキの間） -->
+          <div id="command-bar" hidden>
+            <div class="cmd-menu" id="cmd-menu">
+              <button class="cmd-menu-btn primary" data-cmd="summon" type="button">
+                <div class="btn-text-wrap">
+                  <span class="btn-sub">コマンド</span>
+                  <span class="btn-label">召喚</span>
+                </div>
+              </button>
+              <button class="cmd-menu-btn primary" data-cmd="run" type="button">
+                <div class="btn-text-wrap">
+                  <span class="btn-sub">コマンド</span>
+                  <span class="btn-label">バトル</span>
+                </div>
+              </button>
+              <button class="cmd-menu-btn" data-cmd="situation" type="button">
+                <div class="btn-text-wrap">
+                  <span class="btn-sub">コマンド</span>
+                  <span class="btn-label">フィールド</span>
+                </div>
+              </button>
+              <button class="cmd-menu-btn" data-cmd="item" type="button">
+                <div class="btn-text-wrap">
+                  <span class="btn-sub">コマンド</span>
+                  <span class="btn-label">アイテム</span>
+                </div>
+              </button>
+              <button class="cmd-menu-btn" data-cmd="hand" type="button">
+                <div class="btn-text-wrap">
+                  <span class="btn-sub">確認</span>
+                  <span class="btn-label">手札</span>
+                </div>
+              </button>
+              <button class="cmd-menu-btn" data-cmd="end" type="button">
+                <div class="btn-text-wrap">
+                  <span class="btn-sub">フェイズ切替</span>
+                  <span class="btn-label">ターンエンド</span>
+                </div>
+              </button>
+            </div>
+            <!-- デュエルリンクス風 丸型シルエット FAB -->
+            <button class="cmd-fab" id="cmd-fab" type="button" aria-label="コマンドメニュー">
+              <span class="cmd-fab-badge" id="cmd-fab-badge">COMMAND</span>
+              <span class="cmd-fab-icon-wrap">
+                <svg class="cmd-fab-arrow" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Dark shadow outline -->
+                  <path d="M 22 8 C 29.73 8 36 14.27 36 22 C 36 29.73 29.73 36 22 36 C 15.6 36 10.23 31.7 8.5 25.8"
+                    stroke="#000000" stroke-width="6" stroke-linecap="round" />
+                  <path d="M 4.2 27.5 L 9.8 20.2 L 15.8 28.5 Z" fill="#000000" stroke="#000000" stroke-width="2.6"
+                    stroke-linejoin="round" />
+                  <!-- White crisp arrow body -->
+                  <path d="M 22 8 C 29.73 8 36 14.27 36 22 C 36 29.73 29.73 36 22 36 C 15.6 36 10.23 31.7 8.5 25.8"
+                    stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" />
+                  <path d="M 4.8 27.2 L 9.8 20.8 L 15.2 28 Z" fill="#ffffff" stroke="#ffffff" stroke-width="0.8"
+                    stroke-linejoin="round" />
+                </svg>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <footer class="narrator" id="narrator">
+        <div class="narrator-portrait"><img src="images/narrator.png?v=2" alt="ナレーター"></div>
+        <div class="narrator-bubble">
+          <div class="narrator-text" id="narrator-text">読み込み中…</div>
+        </div>
+      </footer>
+
+      <section class="hand-zone" id="zone-hand">
+        <div class="zone-label"><span>手札</span><div class="hp-meter hp-me" id="hp-me"><span class="hp-label">HP</span><div class="hp-bar"><div class="hp-fill" id="hp-me-fill"></div></div><span class="hp-num"><b id="hp-me-text">30</b>/30</span></div></div>
+        <div class="hand-row" id="hand-row"></div>
+        <button class="hand-nav-btn hand-prev" id="hand-prev" type="button" aria-label="手札を左へスクロール">◀</button>
+        <button class="hand-nav-btn hand-next" id="hand-next" type="button" aria-label="手札を右へスクロール">▶</button>
+      </section>
+    </main>
+
+    <!-- モンスターカード解説オーバーレイ（ナレーターの下・盤面の上に、モンスターカードを大きく表示） -->
+    <div class="card-explain" id="card-explain" aria-hidden="true">
+      <div class="card-explain-stage" id="card-explain-stage">
+        <div class="card-explain-card" id="card-explain-card"></div>
+        <div class="card-explain-ring ring-cost" id="ring-cost"></div>
+        <div class="card-explain-ring ring-penalty" id="ring-penalty"></div>
+        <div class="card-explain-ring ring-stats" id="ring-stats"></div>
+        <div class="card-explain-ring ring-run" id="ring-run"></div>
+        <div class="card-explain-ring ring-guard" id="ring-guard"></div>
+      </div>
+    </div>
+
+    <div class="banner-overlay" id="banner-overlay">
+      <div class="banner-stage" id="banner-stage">
+        <div class="banner-card-backdrop" id="banner-card-backdrop"></div>
+        <div class="banner-box" id="banner-box"></div>
+      </div>
+    </div>
+
+    <!-- ターンチェンジ演出オーバーレイ（デュエルリンクス風） -->
+    <div class="turn-change-overlay" id="turn-change-overlay">
+      <div class="turn-change-backdrop"></div>
+      <div class="turn-change-wrap">
+        <div class="turn-change-top">TURN</div>
+        <div class="turn-change-middle">
+          <div class="turn-change-banner" id="turn-change-banner">
+            <span class="turn-change-label" id="turn-change-label">相手のターン</span>
+          </div>
+        </div>
+        <div class="turn-change-bottom">CHANGE</div>
+      </div>
+    </div>
+
+    <!-- ゲーム内トースト通知 -->
+    <div class="game-toast" id="game-toast"></div>
+
+    <div class="arrow" id="arrow" hidden>
+      <div class="arrow-flag"></div>
+      <svg class="arrow-shape" viewBox="0 0 42 44">
+        <polygon points="21,44 2,18 14,18 14,0 28,0 28,18 40,18"></polygon>
+      </svg>
+    </div>
+
+    <div class="free-hint" id="free-hint" hidden>自分のターン：カードは自動で引かれます。フィールドカードを使うか選び、バトルまたは終了を選択します。</div>
+
+    <!-- ブロックポップアップ -->
+    <div id="guard-popup">
+      <div class="guard-horse-slot" id="guard-horse-slot"></div>
+      <div class="popup-box" id="guard-popup-box">
+        <div class="popup-title" id="guard-title">相手がバトル！</div>
+        <div class="popup-desc" id="guard-desc">相手のバトルを手札のモンスターカードでブロックしますか？</div>
+        <div class="popup-btns" id="guard-btns">
+          <button class="btn-guard" id="guard-yes">ブロックする</button>
+          <button class="btn-skip" id="guard-no">ブロックしない</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 相手思考ポップアップ（ブロック確認） -->
+    <div id="opponent-thinking-popup">
+      <div class="popup-box">
+        <div class="popup-title"><img src="images/icon-shield.svg" alt="" class="img-icon img-icon-inline">ブロック確認</div>
+        <div class="popup-desc">相手プレイヤーがブロックをするか考えています…</div>
+      </div>
+    </div>
+
+    <!-- バトルサポート確認 -->
+    <div id="run-support-popup">
+      <div class="popup-box">
+        <div class="popup-title">バトルサポート</div>
+        <div class="popup-desc" id="run-support-desc">バトル値を変えるアイテムカードを使いますか？</div>
+        <div class="popup-btns">
+          <button class="btn-guard" id="run-support-yes">使う</button>
+          <button class="btn-skip" id="run-support-no">使わない</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ブロックサポート確認 -->
+    <div id="guard-support-popup">
+      <div class="popup-box">
+        <div class="popup-title" id="guard-support-title">ブロックサポート</div>
+        <div class="popup-desc" id="guard-support-desc">ブロック値を増減できるアイテムカードを使いますか？</div>
+        <div class="popup-btns">
+          <button class="btn-guard" id="guard-support-yes">使う</button>
+          <button class="btn-skip" id="guard-support-no">使わない</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- フィールドカード使用確認（ターン開始時など） -->
+    <div id="situation-hint-popup">
+      <div class="popup-box">
+        <div class="popup-title" id="situation-hint-desc"><img src="images/icon-sun.svg" alt="" class="img-icon img-icon-inline">フィールドカード</div>
+        <div class="popup-desc" id="situation-hint-desc-body">使用可能なフィールドカードが手札にあります。フィールドカードを使いますか？</div>
+        <div class="popup-btns">
+          <button class="btn-guard" id="situation-hint-yes">はい</button>
+          <button class="btn-skip" id="situation-hint-no">いいえ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 墓地確認ポップアップ -->
+    <div id="farm-confirm-popup">
+      <div class="popup-box">
+        <div class="popup-title" id="farm-confirm-title">墓地確認</div>
+        <div class="popup-desc" id="farm-confirm-desc">墓地を確認しますか？</div>
+        <div class="popup-btns">
+          <button class="btn-guard" id="farm-confirm-yes">はい</button>
+          <button class="btn-skip" id="farm-confirm-no">いいえ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- バトルモンスター選択ポップアップ -->
+    <div id="run-select-horse-popup">
+      <div class="popup-box">
+        <div class="popup-title" id="run-select-horse-title">バトル宣言</div>
+        <div class="popup-desc" id="run-select-horse-desc">バトルさせるモンスターカードを選んでください。</div>
+        <div class="popup-btns">
+          <button class="btn-guard" id="run-select-horse-ok">モンスターカードを選ぶ</button>
+          <button class="btn-skip" id="run-select-horse-cancel">キャンセル</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 案内・指示ポップアップ（バトルドロー・手札破棄など） -->
+    <div id="notice-action-popup">
+      <div class="popup-box">
+        <div class="popup-title" id="notice-action-title">バトルドロー</div>
+        <div class="popup-desc" id="notice-action-desc">バトル数分（<b>1枚</b>）カードを引きます。</div>
+        <div class="popup-btns">
+          <button class="btn-guard" id="notice-action-btn">次へ進む</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 勝敗演出 -->
+    <div class="victory-overlay" id="victory-overlay">
+      <div class="victory-confetti" id="victory-confetti"></div>
+      <div class="victory-card" id="victory-card">
+        <div class="victory-icon" id="victory-icon"><img src="images/icon-crown.svg" alt="" style="width:48px;height:48px;"></div>
+        <div class="victory-title" id="victory-title">VICTORY</div>
+        <div class="victory-subtitle" id="victory-subtitle"></div>
+        <div class="victory-message" id="victory-message"></div>
+        <button class="victory-restart" id="victory-restart">⟲ もう一度あそぶ</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="script.js?v=144"></script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+    // Three.js Cyber Background - Simple & Dark Digital Navy/Black (洗練されたダークサイバー回路背景)
+    const scene = new THREE.Scene();
+    const HORIZON_DARK = 0x01050f;
+    scene.background = new THREE.Color(HORIZON_DARK);
+    // Smooth linear fog fading seamlessly into deep dark navy at the horizon
+    scene.fog = new THREE.Fog(HORIZON_DARK, 220, 1750);
+
+    const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 4000);
+    const defaultDeg = 10;
+    camera.rotation.set(THREE.MathUtils.degToRad(-defaultDeg * 0.40), 0, 0);
+    camera.position.set(0, (defaultDeg / 10) * 18, 300);
+
+    const canvas = document.getElementById('three-bg');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance", alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.0;
+
+    // Post-processing Bloom Pass (Subtle, refined neon glow without washing out deep dark tones)
+    const renderScene = new RenderPass(scene, camera);
+    const bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(window.innerWidth, window.innerHeight),
+      0.42, 0.35, 0.50
+    );
+
+    const composer = new EffectComposer(renderer);
+    composer.addPass(renderScene);
+    composer.addPass(bloomPass);
+
+    // Procedural Seamless Digital Circuit Texture (Dark Navy, White Cyber, and Nature Green)
+    function createCyberTexture(mode) {
+      const isWhite = (mode === 'white');
+      const isNature = (mode === 'nature');
+      const size = 2048;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      // 1. Base Color
+      if (isWhite) {
+        ctx.fillStyle = '#f0f5fc';
+      } else if (isNature) {
+        ctx.fillStyle = '#010d06';
+      } else {
+        ctx.fillStyle = '#01050f';
+      }
+      ctx.fillRect(0, 0, size, size);
+
+      // Ambient light pools
+      const ambientGlows = isWhite ? [
+        { x: size * 0.20, y: size * 0.25, r: size * 0.45, c: 'rgba(0, 190, 255, 0.16)' },
+        { x: size * 0.80, y: size * 0.30, r: size * 0.50, c: 'rgba(0, 140, 255, 0.14)' },
+        { x: size * 0.30, y: size * 0.80, r: size * 0.45, c: 'rgba(0, 210, 255, 0.14)' },
+        { x: size * 0.75, y: size * 0.75, r: size * 0.40, c: 'rgba(0, 160, 255, 0.12)' },
+        { x: size * 0.50, y: size * 0.50, r: size * 0.45, c: 'rgba(0, 190, 255, 0.12)' },
+      ] : isNature ? [
+        { x: size * 0.20, y: size * 0.25, r: size * 0.45, c: 'rgba(5, 120, 60, 0.30)' },
+        { x: size * 0.80, y: size * 0.30, r: size * 0.50, c: 'rgba(16, 185, 129, 0.26)' },
+        { x: size * 0.30, y: size * 0.80, r: size * 0.45, c: 'rgba(4, 90, 45, 0.26)' },
+        { x: size * 0.75, y: size * 0.75, r: size * 0.40, c: 'rgba(21, 128, 61, 0.24)' },
+        { x: size * 0.50, y: size * 0.50, r: size * 0.45, c: 'rgba(6, 95, 70, 0.22)' },
+      ] : [
+        { x: size * 0.20, y: size * 0.25, r: size * 0.45, c: 'rgba(0, 30, 95, 0.30)' },
+        { x: size * 0.80, y: size * 0.30, r: size * 0.50, c: 'rgba(0, 45, 120, 0.28)' },
+        { x: size * 0.30, y: size * 0.80, r: size * 0.45, c: 'rgba(0, 35, 100, 0.26)' },
+        { x: size * 0.75, y: size * 0.75, r: size * 0.40, c: 'rgba(0, 50, 130, 0.25)' },
+        { x: size * 0.50, y: size * 0.50, r: size * 0.45, c: 'rgba(0, 25, 80, 0.22)' },
+      ];
+      ambientGlows.forEach(g => {
+        const rad = ctx.createRadialGradient(g.x, g.y, 0, g.x, g.y, g.r);
+        rad.addColorStop(0, g.c);
+        rad.addColorStop(1, isWhite ? 'rgba(240, 245, 252, 0)' : isNature ? 'rgba(1, 13, 6, 0)' : 'rgba(1, 5, 15, 0)');
+        ctx.fillStyle = rad;
+        ctx.fillRect(0, 0, size, size);
+      });
+
+      const gridDivs = 32; // 32x32 grid units = 64px per unit
+      const step = size / gridDivs;
+
+      // Helper function for seamless wrap-around rectangular drawing
+      function drawWrapRect(x, y, w, h, fillStyle, strokeStyle, lineWidth, shadowGlow) {
+        for (let ox of [-size, 0, size]) {
+          for (let oy of [-size, 0, size]) {
+            const rx = x + ox;
+            const ry = y + oy;
+            if (rx + w < 0 || rx > size || ry + h < 0 || ry > size) continue;
+
+            ctx.save();
+            if (shadowGlow) {
+              ctx.shadowColor = shadowGlow.color || (isWhite ? '#00c8ff' : isNature ? '#10b981' : '#0099ff');
+              ctx.shadowBlur = shadowGlow.blur || 4;
+            }
+            if (fillStyle) {
+              ctx.fillStyle = fillStyle;
+              ctx.fillRect(rx, ry, w, h);
+            }
+            if (strokeStyle && lineWidth) {
+              ctx.strokeStyle = strokeStyle;
+              ctx.lineWidth = lineWidth;
+              ctx.strokeRect(rx, ry, w, h);
+            }
+            ctx.restore();
+          }
+        }
+      }
+
+      let randSeed = 107;
+      function pseudoRand() {
+        randSeed = (randSeed * 9301 + 49297) % 233280;
+        return randSeed / 233280;
+      }
+
+      // 2. IC Micro-Modules / Tech Panels
+      const panelConfigs = [
+        { count: 30, minW: 2, maxW: 3, minH: 2, maxH: 4 },
+        { count: 50, minW: 1, maxW: 2, minH: 1, maxH: 2 },
+        { count: 25, minW: 2, maxW: 4, minH: 1, maxH: 3 },
+        { count: 40, minW: 1, maxW: 1, minH: 1, maxH: 1 }
+      ];
+
+      panelConfigs.forEach(cfg => {
+        for (let i = 0; i < cfg.count; i++) {
+          const gw = cfg.minW === cfg.maxW ? cfg.minW : cfg.minW + Math.floor(pseudoRand() * (cfg.maxW - cfg.minW + 1));
+          const gh = cfg.minH === cfg.maxH ? cfg.minH : cfg.minH + Math.floor(pseudoRand() * (cfg.maxH - cfg.minH + 1));
+          const gx = Math.floor(pseudoRand() * gridDivs);
+          const gy = Math.floor(pseudoRand() * gridDivs);
+
+          const px = gx * step;
+          const py = gy * step;
+          const pw = gw * step;
+          const ph = gh * step;
+
+          const styleRoll = pseudoRand();
+          if (styleRoll < 0.45) {
+            // Style 1: Subtle translucent plate
+            drawWrapRect(px + 2, py + 2, pw - 4, ph - 4,
+              isWhite ? 'rgba(255, 255, 255, 0.95)' : isNature ? 'rgba(3, 30, 14, 0.25)' : 'rgba(0, 20, 60, 0.22)',
+              isWhite ? 'rgba(0, 180, 255, 0.70)' : isNature ? 'rgba(16, 185, 129, 0.40)' : 'rgba(0, 150, 255, 0.40)',
+              1.0, { color: isWhite ? '#00c8ff' : isNature ? '#10b981' : '#0066dd', blur: 5 });
+          } else if (styleRoll < 0.75) {
+            // Style 2: Micro-grid IC chip
+            drawWrapRect(px + 2, py + 2, pw - 4, ph - 4,
+              isWhite ? 'rgba(242, 248, 255, 0.94)' : isNature ? 'rgba(2, 24, 12, 0.28)' : 'rgba(0, 14, 45, 0.28)',
+              isWhite ? 'rgba(0, 160, 255, 0.85)' : isNature ? 'rgba(34, 197, 94, 0.55)' : 'rgba(0, 190, 255, 0.55)',
+              1.2, { color: isWhite ? '#0099ff' : isNature ? '#22c55e' : '#0088ff', blur: 5 });
+            if (pw > step * 1.5 && ph > step * 1.5) {
+              drawWrapRect(px + 6, py + 6, pw - 12, ph - 12,
+                isWhite ? 'rgba(230, 242, 255, 0.90)' : isNature ? 'rgba(1, 18, 8, 0.20)' : 'rgba(0, 30, 80, 0.18)',
+                isWhite ? 'rgba(0, 180, 255, 0.55)' : isNature ? 'rgba(16, 185, 129, 0.35)' : 'rgba(0, 140, 230, 0.35)',
+                0.8);
+            }
+          } else {
+            // Style 3: Accent Node Box
+            drawWrapRect(px + 2, py + 2, pw - 4, ph - 4,
+              isWhite ? 'rgba(230, 246, 255, 0.95)' : isNature ? 'rgba(4, 40, 18, 0.20)' : 'rgba(0, 40, 110, 0.20)',
+              isWhite ? 'rgba(0, 220, 255, 0.90)' : isNature ? 'rgba(74, 222, 128, 0.70)' : 'rgba(60, 220, 255, 0.70)',
+              1.4, { color: isWhite ? '#00f0ff' : isNature ? '#4ade80' : '#00ccff', blur: 7 });
+          }
+        }
+      });
+
+      // 3. Delicate Background Grid Lines
+      ctx.strokeStyle = isWhite ? 'rgba(0, 160, 255, 0.22)' : isNature ? 'rgba(16, 185, 129, 0.16)' : 'rgba(0, 90, 190, 0.16)';
+      ctx.lineWidth = 0.8;
+      for (let i = 0; i <= gridDivs; i++) {
+        const p = i * step;
+        ctx.beginPath();
+        ctx.moveTo(p, 0);
+        ctx.lineTo(p, size);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(0, p);
+        ctx.lineTo(size, p);
+        ctx.stroke();
+      }
+
+      // Major grid lines
+      ctx.save();
+      ctx.strokeStyle = isWhite ? 'rgba(0, 180, 255, 0.55)' : isNature ? 'rgba(74, 222, 128, 0.35)' : 'rgba(0, 150, 255, 0.32)';
+      ctx.lineWidth = 1.2;
+      ctx.shadowColor = isWhite ? '#00d2ff' : isNature ? '#10b981' : '#0077ee';
+      ctx.shadowBlur = 4;
+      for (let i = 0; i <= gridDivs; i += 4) {
+        const p = i * step;
+        ctx.beginPath();
+        ctx.moveTo(p, 0);
+        ctx.lineTo(p, size);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(0, p);
+        ctx.lineTo(size, p);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 4. Intricate PCB Circuit Traces & Data Conduits
+      ctx.save();
+      for (let t = 0; t < 70; t++) {
+        const gx = Math.floor(pseudoRand() * gridDivs);
+        const gy = Math.floor(pseudoRand() * gridDivs);
+        const len1 = Math.floor(pseudoRand() * 3 + 1) * step;
+        const len2 = Math.floor(pseudoRand() * 2 + 1) * step;
+        const dirX = pseudoRand() > 0.5 ? 1 : -1;
+        const dirY = pseudoRand() > 0.5 ? 1 : -1;
+
+        const isGlowTrace = pseudoRand() > 0.45;
+        ctx.strokeStyle = isWhite
+          ? (isGlowTrace ? 'rgba(0, 220, 255, 0.98)' : 'rgba(0, 160, 255, 0.75)')
+          : isNature
+          ? (isGlowTrace ? 'rgba(74, 222, 128, 0.78)' : 'rgba(34, 197, 94, 0.45)')
+          : (isGlowTrace ? 'rgba(0, 210, 255, 0.75)' : 'rgba(0, 140, 240, 0.45)');
+        ctx.lineWidth = isGlowTrace ? 1.5 : 1.0;
+        ctx.shadowColor = isWhite ? '#00e5ff' : isNature ? '#10b981' : (isGlowTrace ? '#00bbff' : '#0066dd');
+        ctx.shadowBlur = isGlowTrace ? 5 : 3;
+
+        for (let ox of [-size, 0, size]) {
+          for (let oy of [-size, 0, size]) {
+            const startX = gx * step + ox;
+            const startY = gy * step + oy;
+            const midX = startX + len1 * dirX;
+            const endY = startY + len2 * dirY;
+
+            ctx.beginPath();
+            ctx.moveTo(startX, startY);
+            ctx.lineTo(midX, startY);
+            ctx.lineTo(midX, endY);
+            ctx.stroke();
+
+            // Terminal solder pad
+            ctx.fillStyle = isWhite ? '#00f0ff' : isNature ? '#4ade80' : '#ffffff';
+            ctx.beginPath();
+            ctx.arc(midX, endY, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Solder pad ring
+            ctx.strokeStyle = isWhite ? 'rgba(0, 140, 255, 0.90)' : isNature ? 'rgba(74, 222, 128, 0.85)' : 'rgba(0, 220, 255, 0.85)';
+            ctx.lineWidth = 1.0;
+            ctx.beginPath();
+            ctx.arc(midX, endY, 4.0, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Start node dot
+            ctx.fillStyle = isWhite ? 'rgba(0, 180, 255, 0.95)' : isNature ? 'rgba(52, 211, 153, 0.80)' : 'rgba(0, 180, 255, 0.80)';
+            ctx.beginPath();
+            ctx.arc(startX, startY, 1.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+      ctx.restore();
+
+      // 5. Grid intersection node dots & Data junctions
+      ctx.fillStyle = isWhite ? 'rgba(0, 190, 255, 0.85)' : isNature ? 'rgba(52, 211, 153, 0.70)' : 'rgba(80, 200, 255, 0.70)';
+      for (let i = 0; i <= gridDivs; i += 2) {
+        for (let j = 0; j <= gridDivs; j += 2) {
+          if (pseudoRand() > 0.60) {
+            ctx.beginPath();
+            ctx.arc(i * step, j * step, 1.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.wrapS = THREE.RepeatWrapping;
+      texture.wrapT = THREE.RepeatWrapping;
+      if (renderer.capabilities && renderer.capabilities.getMaxAnisotropy) {
+        texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      }
+      return texture;
+    }
+
+    function createRacetrackTexture() {
+      // 闘技場の床：砂地・同心円の闘技リング・石壁・松明の灯り
+      const size = 2048;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      // 1. 砂地のベース
+      const sand = ctx.createRadialGradient(size / 2, size / 2, 60, size / 2, size / 2, size * 0.72);
+      sand.addColorStop(0, '#6b4e2c');
+      sand.addColorStop(0.55, '#4d3720');
+      sand.addColorStop(1, '#2a1c0f');
+      ctx.fillStyle = sand;
+      ctx.fillRect(0, 0, size, size);
+
+      // 2. 砂粒のテクスチャ（疑似乱数で固定）
+      let randSeed = 42195;
+      function pseudoRand() {
+        randSeed = (randSeed * 9301 + 49297) % 233280;
+        return randSeed / 233280;
+      }
+      for (let d = 0; d < 5200; d++) {
+        const x = pseudoRand() * size;
+        const y = pseudoRand() * size;
+        const radius = 0.7 + pseudoRand() * 1.6;
+        ctx.fillStyle = pseudoRand() > 0.5 ? 'rgba(235, 200, 140, 0.30)' : 'rgba(28, 16, 6, 0.45)';
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 3. 同心円の熊手跡（闘技場の砂をならした模様）
+      ctx.save();
+      ctx.translate(size / 2, size / 2);
+      for (let r = 120; r < size * 0.7; r += 46) {
+        ctx.strokeStyle = (r % 92 === 0) ? 'rgba(255, 225, 160, 0.10)' : 'rgba(40, 24, 8, 0.16)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // 4. 中央の闘技リングと放射状の八芒
+      ctx.shadowColor = 'rgba(245, 196, 81, 0.9)';
+      ctx.shadowBlur = 14;
+      ctx.strokeStyle = 'rgba(245, 196, 81, 0.75)';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.arc(0, 0, 520, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(184, 134, 59, 0.85)';
+      ctx.beginPath();
+      ctx.arc(0, 0, 548, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, 0, 330, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      for (let k = 0; k < 8; k++) {
+        const a = k * Math.PI / 4 + Math.PI / 8;
+        ctx.strokeStyle = 'rgba(245, 196, 81, 0.30)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * 330, Math.sin(a) * 330);
+        ctx.lineTo(Math.cos(a) * 520, Math.sin(a) * 520);
+        ctx.stroke();
+      }
+      // 中央の紅い紋章
+      ctx.fillStyle = 'rgba(160, 28, 28, 0.55)';
+      ctx.beginPath();
+      ctx.arc(0, 0, 150, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(245, 196, 81, 0.85)';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(0, 0, 150, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // 5. 左右の石壁（石ブロックと金の縁取り）
+      const wallW = 280;
+      function drawWall(x0, dir) {
+        ctx.fillStyle = '#2a211b';
+        ctx.fillRect(x0, 0, wallW, size);
+        const bh = 64;
+        for (let row = 0; row * bh < size; row++) {
+          const off = (row % 2) * 70;
+          for (let bx = -140; bx < wallW + 140; bx += 140) {
+            const px = x0 + bx + off;
+            const shade = 34 + Math.floor(pseudoRand() * 16);
+            ctx.fillStyle = 'rgb(' + (shade + 8) + ',' + shade + ',' + (shade - 8) + ')';
+            const bx0 = Math.max(x0, px + 2);
+            const bw = Math.min(136, x0 + wallW - bx0, px + 138 - bx0);
+            if (bw > 0) ctx.fillRect(bx0, row * bh + 2, bw, bh - 4);
+          }
+        }
+        // 壁の内側に金の縁取り
+        const edge = dir > 0 ? x0 + wallW : x0;
+        ctx.save();
+        ctx.shadowColor = 'rgba(245, 196, 81, 0.9)';
+        ctx.shadowBlur = 10;
+        ctx.strokeStyle = 'rgba(245, 196, 81, 0.95)';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(edge, 0);
+        ctx.lineTo(edge, size);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(184, 134, 59, 0.9)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(edge + (dir > 0 ? -12 : 12), 0);
+        ctx.lineTo(edge + (dir > 0 ? -12 : 12), size);
+        ctx.stroke();
+        ctx.restore();
+      }
+      drawWall(0, 1);
+      drawWall(size - wallW, -1);
+
+      // 6. 石柱と松明（壁沿いに512pxごと）
+      for (let py = 128; py < size; py += 512) {
+        [wallW - 40, size - wallW + 40].forEach(function (tx) {
+          // 柱
+          ctx.fillStyle = '#4a3c30';
+          ctx.fillRect(tx - 22, py - 60, 44, 120);
+          ctx.fillStyle = '#6a5848';
+          ctx.fillRect(tx - 28, py - 66, 56, 12);
+          ctx.fillRect(tx - 28, py + 54, 56, 12);
+          // 松明の炎
+          const g = ctx.createRadialGradient(tx, py - 90, 4, tx, py - 90, 120);
+          g.addColorStop(0, 'rgba(255, 230, 150, 0.95)');
+          g.addColorStop(0.25, 'rgba(255, 150, 40, 0.55)');
+          g.addColorStop(1, 'rgba(255, 90, 10, 0)');
+          ctx.fillStyle = g;
+          ctx.fillRect(tx - 120, py - 210, 240, 240);
+          ctx.fillStyle = '#ffd27a';
+          ctx.beginPath();
+          ctx.ellipse(tx, py - 90, 9, 16, 0, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      // 7. 松明のゆらめく暖色ライティング
+      const lights = [
+        { x: size * 0.5, y: size * 0.5, r: size * 0.55, c: 'rgba(255, 190, 90, 0.20)' },
+        { x: size * 0.12, y: size * 0.25, r: size * 0.35, c: 'rgba(255, 120, 30, 0.18)' },
+        { x: size * 0.88, y: size * 0.75, r: size * 0.35, c: 'rgba(255, 120, 30, 0.18)' },
+        { x: size * 0.88, y: size * 0.25, r: size * 0.30, c: 'rgba(200, 40, 30, 0.12)' },
+        { x: size * 0.12, y: size * 0.75, r: size * 0.30, c: 'rgba(200, 40, 30, 0.12)' }
+      ];
+      lights.forEach(function (g) {
+        const rad = ctx.createRadialGradient(g.x, g.y, 0, g.x, g.y, g.r);
+        rad.addColorStop(0, g.c);
+        rad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = rad;
+        ctx.fillRect(0, 0, size, size);
+      });
+
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.wrapS = THREE.RepeatWrapping;
+      texture.wrapT = THREE.RepeatWrapping;
+      if (renderer.capabilities && renderer.capabilities.getMaxAnisotropy) {
+        texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      }
+      return texture;
+    }
+
+    const darkTexture = createCyberTexture('dark');
+    let whiteTexture = null;
+    let natureTexture = null;
+    let racetrackTexture = null;
+
+    // Floor and Ceiling Planes (Symmetrical perspective expanding from center horizon)
+    const planeGeo = new THREE.PlaneGeometry(8000, 8000);
+    const planeMat = new THREE.MeshBasicMaterial({
+      map: darkTexture,
+      transparent: true,
+      opacity: 0.95,
+      side: THREE.DoubleSide,
+      blending: THREE.NormalBlending,
+      color: 0xffffff,
+      depthWrite: true
+    });
+
+    // Floor plane (Bottom half)
+    const floor = new THREE.Mesh(planeGeo, planeMat);
+    floor.position.set(0, -95, -1100);
+    floor.rotation.x = -Math.PI / 2;
+    scene.add(floor);
+
+    // Ceiling plane (Top half)
+    const ceiling = new THREE.Mesh(planeGeo, planeMat);
+    ceiling.position.set(0, 95, -1100);
+    ceiling.rotation.x = Math.PI / 2;
+    scene.add(ceiling);
+
+    // Atmospheric Horizon Glow
+    const horizonGlowGeo = new THREE.PlaneGeometry(10000, 24);
+    const horizonGlowMat = new THREE.MeshBasicMaterial({
+      color: 0x0033aa,
+      transparent: true,
+      opacity: 0.28,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide
+    });
+    const horizonGlow = new THREE.Mesh(horizonGlowGeo, horizonGlowMat);
+    horizonGlow.position.set(0, 0, -1800);
+    scene.add(horizonGlow);
+
+    // Dynamic Background Theme Controller
+    let currentTheme = 'cyber';
+
+    function applyThreeTheme(t) {
+      currentTheme = t || 'cyber';
+      canvas.style.display = 'block';
+      floor.visible = true;
+      ceiling.visible = true;
+      horizonGlow.visible = true;
+
+      if (t === 'racetrack') {
+        if (!racetrackTexture) racetrackTexture = createRacetrackTexture();
+        planeMat.map = racetrackTexture;
+        planeMat.needsUpdate = true;
+        scene.background = new THREE.Color(0x120a05);
+        scene.fog = new THREE.Fog(0x120a05, 220, 1800);
+        horizonGlowMat.color.setHex(0xf59e0b);
+        horizonGlowMat.opacity = 0.30;
+        bloomPass.strength = 0.42;
+        bloomPass.threshold = 0.30;
+        for (let i = 0; i < particleCount; i++) {
+          const pColor = new THREE.Color();
+          const r = Math.random();
+          if (r < 0.50) {
+            // 松明の火の粉（橙）
+            pColor.setHSL(0.07 + Math.random() * 0.04, 0.95, 0.58 + Math.random() * 0.17);
+          } else if (r < 0.80) {
+            // 砂金・ゴールドの煌めき
+            pColor.setHSL(0.12 + Math.random() * 0.04, 0.90, 0.68 + Math.random() * 0.17);
+          } else {
+            // 紅の熾火
+            pColor.setHSL(0.99 + Math.random() * 0.02, 0.85, 0.50 + Math.random() * 0.12);
+          }
+          colors[i * 3] = pColor.r;
+          colors[i * 3 + 1] = pColor.g;
+          colors[i * 3 + 2] = pColor.b;
+        }
+        if (particlesGeo.attributes.color) particlesGeo.attributes.color.needsUpdate = true;
+      } else if (t === 'nature') {
+        if (!natureTexture) natureTexture = createCyberTexture('nature');
+        planeMat.map = natureTexture;
+        planeMat.needsUpdate = true;
+        scene.background = new THREE.Color(0x010d06);
+        scene.fog = new THREE.Fog(0x010d06, 220, 1750);
+        horizonGlowMat.color.setHex(0x059669);
+        horizonGlowMat.opacity = 0.28;
+        bloomPass.strength = 0.42;
+        bloomPass.threshold = 0.35;
+        for (let i = 0; i < particleCount; i++) {
+          const pColor = new THREE.Color();
+          if (Math.random() > 0.45) {
+            pColor.setHSL(0.28 + Math.random() * 0.08, 0.90, 0.65 + Math.random() * 0.25);
+          } else {
+            pColor.setHSL(0.12 + Math.random() * 0.06, 0.95, 0.70 + Math.random() * 0.25);
+          }
+          colors[i * 3] = pColor.r;
+          colors[i * 3 + 1] = pColor.g;
+          colors[i * 3 + 2] = pColor.b;
+        }
+        if (particlesGeo.attributes.color) particlesGeo.attributes.color.needsUpdate = true;
+      } else if (t === 'white') {
+        if (!whiteTexture) whiteTexture = createCyberTexture('white');
+        planeMat.map = whiteTexture;
+        planeMat.needsUpdate = true;
+        scene.background = new THREE.Color(0xe8f2fc);
+        scene.fog = new THREE.Fog(0xe8f2fc, 220, 1750);
+        horizonGlowMat.color.setHex(0x00c8ff);
+        horizonGlowMat.opacity = 0.30;
+        bloomPass.strength = 0.35;
+        bloomPass.threshold = 0.30;
+        for (let i = 0; i < particleCount; i++) {
+          const pColor = new THREE.Color();
+          if (Math.random() > 0.35) {
+            pColor.setHSL(0.53 + Math.random() * 0.08, 0.95, 0.65 + Math.random() * 0.20);
+          } else {
+            pColor.setRGB(0.9, 0.96, 1.0);
+          }
+          colors[i * 3] = pColor.r;
+          colors[i * 3 + 1] = pColor.g;
+          colors[i * 3 + 2] = pColor.b;
+        }
+        if (particlesGeo.attributes.color) particlesGeo.attributes.color.needsUpdate = true;
+      } else {
+        // 'cyber' or 'dark'
+        planeMat.map = darkTexture;
+        planeMat.needsUpdate = true;
+        scene.background = new THREE.Color(HORIZON_DARK);
+        scene.fog = new THREE.Fog(HORIZON_DARK, 220, 1750);
+        horizonGlowMat.color.setHex(0x0033aa);
+        horizonGlowMat.opacity = 0.28;
+        bloomPass.strength = 0.42;
+        bloomPass.threshold = 0.35;
+        for (let i = 0; i < particleCount; i++) {
+          const pColor = new THREE.Color();
+          if (Math.random() > 0.4) {
+            pColor.setHSL(0.57 + Math.random() * 0.05, 0.90, 0.70 + Math.random() * 0.25);
+          } else {
+            pColor.setRGB(0.95, 0.98, 1.0);
+          }
+          colors[i * 3] = pColor.r;
+          colors[i * 3 + 1] = pColor.g;
+          colors[i * 3 + 2] = pColor.b;
+        }
+        if (particlesGeo.attributes.color) particlesGeo.attributes.color.needsUpdate = true;
+      }
+    }
+
+    window.addEventListener('themechange', (e) => {
+      applyThreeTheme(e.detail && e.detail.theme);
+    });
+
+    // Soft glowing particle sprite texture
+    function createSparkleTexture() {
+      const pSize = 64;
+      const pCanvas = document.createElement('canvas');
+      pCanvas.width = pSize;
+      pCanvas.height = pSize;
+      const pCtx = pCanvas.getContext('2d');
+
+      const rad = pCtx.createRadialGradient(pSize / 2, pSize / 2, 0, pSize / 2, pSize / 2, pSize / 2);
+      rad.addColorStop(0, 'rgba(255, 255, 255, 1)');
+      rad.addColorStop(0.2, 'rgba(120, 215, 255, 0.85)');
+      rad.addColorStop(0.5, 'rgba(0, 120, 240, 0.35)');
+      rad.addColorStop(1, 'rgba(0, 30, 150, 0)');
+      pCtx.fillStyle = rad;
+      pCtx.fillRect(0, 0, pSize, pSize);
+
+      return new THREE.CanvasTexture(pCanvas);
+    }
+
+    const sparkleTexture = createSparkleTexture();
+
+    // Floating 3D Sparkle / Cyber Dust Particles (Gentle ambient data motes)
+    const particleCount = 320;
+    const particlesGeo = new THREE.BufferGeometry();
+    const positions = new Float32Array(particleCount * 3);
+    const colors = new Float32Array(particleCount * 3);
+    const speeds = new Float32Array(particleCount);
+
+    for (let i = 0; i < particleCount; i++) {
+      positions[i * 3] = (Math.random() - 0.5) * 4000; // X
+      positions[i * 3 + 1] = (Math.random() - 0.5) * 190; // Y: floating in the corridor
+      positions[i * 3 + 2] = -Math.random() * 2000 + 200; // Z
+
+      speeds[i] = 25 + Math.random() * 55;
+
+      const pColor = new THREE.Color();
+      if (Math.random() > 0.4) {
+        pColor.setHSL(0.57 + Math.random() * 0.05, 0.90, 0.70 + Math.random() * 0.25);
+      } else {
+        pColor.setRGB(0.95, 0.98, 1.0);
+      }
+      colors[i * 3] = pColor.r;
+      colors[i * 3 + 1] = pColor.g;
+      colors[i * 3 + 2] = pColor.b;
+    }
+
+    particlesGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    particlesGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+    const particlesMat = new THREE.PointsMaterial({
+      size: 11,
+      map: sparkleTexture,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.85,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      sizeAttenuation: true
+    });
+
+    const particles = new THREE.Points(particlesGeo, particlesMat);
+    scene.add(particles);
+
+    // Responsive Desktop & Mobile Layout Handler
+    function updateLayout() {
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+      const aspect = width / height;
+
+      // Desktop / Landscape: keep moderate FOV (46°) to prevent extreme side stretching
+      // Mobile / Portrait: 62° for good vertical depth
+      if (aspect >= 1.0) {
+        camera.fov = 46;
+      } else {
+        camera.fov = 62;
+      }
+      camera.aspect = aspect;
+      camera.updateProjectionMatrix();
+
+      // Adapt texture repeat across X based on aspect ratio so grid cells stay square and dense on wide desktop screens
+      const baseRepeatY = 4;
+      const repeatX = Math.max(4, Math.round(baseRepeatY * aspect));
+      if (planeMat && planeMat.map) {
+        planeMat.map.repeat.set(repeatX, baseRepeatY);
+      }
+
+      renderer.setSize(width, height);
+      composer.setSize(width, height);
+      bloomPass.setSize(width, height);
+    }
+
+    // Animation Loop
+    const clock = new THREE.Clock();
+    const speed = 0.4;
+
+    function animate() {
+      const delta = Math.min(clock.getDelta(), 0.1);
+      const elapsedTime = clock.getElapsedTime();
+
+      // Forward flight effect
+      if (planeMat && planeMat.map) {
+        planeMat.map.offset.y -= delta * speed * 0.045;
+      }
+
+      // Particle forward drift and recycling
+      const pPositions = particles.geometry.attributes.position.array;
+      for (let i = 0; i < particleCount; i++) {
+        pPositions[i * 3 + 2] += delta * speeds[i];
+
+        if (pPositions[i * 3 + 2] > 300) {
+          pPositions[i * 3 + 2] = -1900 - Math.random() * 200;
+          pPositions[i * 3] = (Math.random() - 0.5) * 4000;
+          pPositions[i * 3 + 1] = (Math.random() - 0.5) * 190;
+        }
+      }
+      particles.geometry.attributes.position.needsUpdate = true;
+
+      // Tilt responsiveness matching board tilt angle
+      const tiltStr = getComputedStyle(document.body).getPropertyValue('--tilt-angle') || '10deg';
+      const currentDeg = parseFloat(tiltStr) || 25;
+      const targetRotX = THREE.MathUtils.degToRad(-currentDeg * 0.40);
+      const targetPosY = (currentDeg / 10) * 18;
+
+      camera.rotation.x += (targetRotX - camera.rotation.x) * 0.08;
+      camera.position.y += (targetPosY - camera.position.y) * 0.08;
+      if (currentTheme === 'nature' || currentTheme === 'classic') {
+        renderer.clear();
+        renderer.render(scene, camera);
+      } else {
+        composer.render();
+      }
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('resize', updateLayout);
+    updateLayout();
+    animate();
+  </script>
+  <script>
+    // neo-game クイックツールバー：TILT プリセットを既存の視点制御へ接続
+    (function () {
+      var btns = document.querySelectorAll('#neo-quick-bar .angle-btn');
+      function sync() {
+        var t = String(document.body.dataset.tilt || '');
+        btns.forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-neo-angle') === t); });
+      }
+      btns.forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (typeof window._setTilt === 'function') window._setTilt(Number(b.getAttribute('data-neo-angle')));
+          sync();
+        });
+      });
+      if ('MutationObserver' in window) {
+        new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ['data-tilt'] });
+      }
+      var viewBtn = document.getElementById('neo-open-settings');
+      if (viewBtn) viewBtn.addEventListener('click', function () {
+        var gear = document.getElementById('settings-gear');
+        if (gear) gear.click();
+      });
+      sync();
+    })();
+  </script>
+<script>
+window.addEventListener('load',function(){
+  setTimeout(function(){
+    var R={};
+    try{
+      document.querySelector('.mode-opt[data-mode="manual"]').click();
+      setTimeout(function(){
+        var slots=document.querySelectorAll('#field-body .field-slot');
+        R.slotRects=Array.prototype.map.call(slots,function(s){var r=s.getBoundingClientRect();return Math.round(r.width)+'x'+Math.round(r.height)+'@'+Math.round(r.left)}).join('|');
+        var fb=document.getElementById('field-body').getBoundingClientRect();
+        R.fieldBody=Math.round(fb.width)+'x'+Math.round(fb.height);
+        var mz=document.getElementById('zone-field').getBoundingClientRect();
+        R.monZone=Math.round(mz.width)+'x'+Math.round(mz.height);
+        var ur=document.querySelector('.util-row');
+        R.utilRow=ur?Math.round(ur.getBoundingClientRect().width)+'x'+Math.round(ur.getBoundingClientRect().height):'none';
+        var overlays=ur?ur.querySelectorAll('.overlay').length:0;
+        R.overlays=overlays;
+        document.body.setAttribute('data-probe',JSON.stringify(R));
+      },2500);
+    }catch(e){R.error=String(e);document.body.setAttribute('data-probe',JSON.stringify(R));}
+  },3000);
+});
+</script></body>
+
+</html>
