@@ -1,0 +1,106 @@
+/* =====================================================================
+   盤面レイアウト（お互いにモンスター置き場3枠 + 墓地／アイテム／デッキ）
+   既存の対角配置グリッド用ルールを、ここですべて上書きする
+   ===================================================================== */
+/* フィールド全体の大きさは、通常ルール（従来の盤面）と同じに保つ。
+   モバイル（〜759px）は従来の盤面の高さと同じ計算式。盤面（.board3）はその中に収める */
+html body .field-image-wrap { display: block; position: relative; height: calc(72.45vw + 2 * clamp(75px, 22vw, 115px)); }
+@media (min-width: 760px) {
+  html body .field-image-wrap { height: auto; aspect-ratio: 1 / 1.05; }
+}
+/* デスクトップ：ウィンドウの高さに合わせて盤面の幅を絞り、スクロール無しで一画面に収める */
+@media (min-width: 860px) {
+  html body .field-image-wrap { width: min(100%, max(380px, calc(100vh - 262px))); margin-left: auto; margin-right: auto; }
+}
+.board3 { position: absolute; z-index: 10; left: 0; right: 0; top: 0; bottom: 0; padding: 2.2% 3% 2.6%; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box; }
+.board3 .side { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 3%; }
+.board3 .side-opp { padding-bottom: 1.5%; }
+.board3 .side-me { padding-top: 1.5%; }
+/* モンスター置き場を95%に縮小した分、自分と相手のフィールドの間を少し広げる */
+.board3 .mon-zone-opp { margin-bottom: 3.9%; }
+.board3 .side-me .mon-zone { margin-top: 3.9%; }
+.board3 .util-row { height: 40%; display: flex; justify-content: space-around; align-items: stretch; padding: 0 2%; }
+.board3 .util-row > .overlay { height: 100%; width: auto; aspect-ratio: 5 / 7; flex: none; margin: 0; display: block; position: relative; z-index: 8; transform: none; grid-row: auto; grid-column: auto; }
+.board3 .util-row .farm-pile { width: 100%; height: 100%; margin: 0; }
+.board3 .util-row .lanes, .board3 .util-row .opp-lanes { width: 100%; margin: 0; transform: none; }
+.board3 .util-row .slot-frame { width: 100%; transform: none; inset: 0; margin: 0; top: 0; left: 0; }
+.board3 .zone-tag { position: absolute; left: 0; right: 0; top: -13px; text-align: center; font-size: 9px; letter-spacing: .08em; color: rgba(255, 255, 255, .6); pointer-events: none; text-shadow: 0 1px 3px #000; }
+.board3 .util-row-opp .zone-tag { top: auto; bottom: -13px; }
+.board3 .item-pile { border-style: dashed; }
+.board3 .item-pile .farm-stack { width: 94%; }
+.board3 .item-pile.has-card { border-style: solid; }
+/* 相手のアイテム置き場のカードは、相手墓地と同じく対戦相手視点（上下逆）で表示 */
+.board3 .item-pile-opp .farm-mini { transform: rotate(180deg); }
+
+/* モンスター置き場（3枠）：少し大きめ */
+.board3 .mon-zone { position: relative; width: 100%; height: 48.87%; margin: 0; display: block; transform: none; z-index: 10; }
+html body .board3 .field-body,
+html body .board3 .field-body-opp,
+html body #zone-field .field-body-opp,
+html body #field-body-opp {
+  position: relative; width: 100%; aspect-ratio: auto; margin: 0; left: auto; right: auto; top: auto; bottom: auto;
+  transform: none; display: flex; justify-content: center; align-items: stretch; gap: 3%; height: 100%;
+  padding: 0; background: none !important; border: none !important; box-shadow: none !important; border-radius: 0; z-index: 12;
+}
+.board3 .field-slot {
+  position: relative; height: 100%; width: auto; flex: none; aspect-ratio: 5 / 7; border-radius: 10px;
+  /* デッキ・墓地と同じサイバーな青 */
+  border: 1.5px solid rgba(62, 224, 255, .55);
+  background: radial-gradient(120% 140% at 50% 0%, rgba(62, 224, 255, .22), transparent 65%), rgba(8, 26, 52, .75);
+  box-shadow: inset 0 0 16px rgba(62, 224, 255, .25), 0 0 14px rgba(62, 224, 255, .32);
+  display: flex; align-items: center; justify-content: center; transition: box-shadow .2s, border-color .2s, transform .2s;
+}
+/* 四隅のブラケット（デッキ・墓地の枠と同じ） */
+.board3 .field-slot::before {
+  content: ''; position: absolute; inset: -3px; pointer-events: none; z-index: 3; border-radius: 10px;
+  background:
+    linear-gradient(#00f0ff, #00f0ff) left top / 14px 2.5px no-repeat,
+    linear-gradient(#00f0ff, #00f0ff) left top / 2.5px 14px no-repeat,
+    linear-gradient(#00f0ff, #00f0ff) right top / 14px 2.5px no-repeat,
+    linear-gradient(#00f0ff, #00f0ff) right top / 2.5px 14px no-repeat,
+    linear-gradient(#00f0ff, #00f0ff) left bottom / 14px 2.5px no-repeat,
+    linear-gradient(#00f0ff, #00f0ff) left bottom / 2.5px 14px no-repeat,
+    linear-gradient(#00f0ff, #00f0ff) right bottom / 14px 2.5px no-repeat,
+    linear-gradient(#00f0ff, #00f0ff) right bottom / 2.5px 14px no-repeat;
+  filter: drop-shadow(0 0 4px #00f0ff);
+}
+.board3 .field-slot.is-selectable { cursor: pointer; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(227, 178, 60, .35), 0 0 18px rgba(227, 178, 60, .7); animation: zonePulse 1.4s ease-in-out infinite; }
+.board3 .field-slot.is-active { border-color: #fff; }
+.board3 .field-slot .field-mini-wrap { width: 100%; height: 100%; }
+.board3 .field-slot .field-placeholder { width: 100%; height: 100%; }
+.board3 #field-body.zone-active .field-slot { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(227, 178, 60, .3), 0 0 16px rgba(227, 178, 60, .55); }
+.board3 .field-body-opp .field-mini { transform: rotate(180deg); }
+.board3 .field-reuse-badge { position: absolute; left: 50%; top: -12px; transform: translateX(-50%); z-index: 20; white-space: nowrap; font-size: 9.5px; }
+
+/* ブロックに使われたモンスター（盤面中央に一時表示） */
+.board3 .guard-stage { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 24%; z-index: 30; pointer-events: none; display: none; }
+.board3 .guard-stage.show { display: block; }
+.board3 .guard-stage .field-mini-wrap { aspect-ratio: 5 / 7; width: 100%; height: auto; }
+.board3 .guard-stage .field-mini { transform: none; }
+.board3 .guard-stage .field-opp-tag { position: absolute; top: -20px; left: 0; right: 0; text-align: center; }
+
+/* 場がいっぱいのときの入れ替え選択 */
+.slot-pick { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.slot-pick-btn {
+  padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255, 215, 120, 0.6);
+  background: rgba(60, 40, 10, 0.85); color: #ffe9b0; font-size: 15px; font-weight: 700; cursor: pointer;
+}
+.slot-pick-btn:active { transform: scale(0.97); }
+html body .board3 .util-row .farm-pile { width: 100% !important; max-width: none; margin: 0; }
+
+/* 3枠をまとめて囲む大きな枠（ハイライト）は出さない。光るのは各スロットだけ */
+html body .board3 #field-body.zone-active,
+html body .board3 #zone-field.zone-active,
+html body .board3 .mon-zone.zone-active,
+html body .board3 .field-body.zone-active {
+  outline: none !important; box-shadow: none !important; animation: none !important; background: none !important; border: none !important;
+}
+.board3 .mon-zone, .board3 #zone-field { outline: none; box-shadow: none; }
+
+
+/* 中央の置き場は墓地ではなく「お助けカード置き場」。空のときの表示も墓地ではなく専用の文字にする */
+html body .board3 .item-pile:empty::before {
+  content: 'お助け\Aカード' !important; white-space: pre; text-align: center; line-height: 1.4;
+  letter-spacing: .06em; font-family: inherit !important;
+}
+html body .board3 .item-pile ~ .zone-tag, html body .board3 .overlay .item-pile + .zone-tag { white-space: nowrap; font-size: 8.5px; letter-spacing: 0; }

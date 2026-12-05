@@ -1,0 +1,272 @@
+{
+  "art": [
+    {
+      "src": "アイテム_古代のルーン大剣.jpeg",
+      "slug": "item-rune-sword"
+    },
+    {
+      "src": "アイテム_星辰の魔導書.jpeg",
+      "slug": "item-star-grimoire"
+    },
+    {
+      "src": "アイテム_獅子紋章のカイトシールド.jpeg",
+      "slug": "item-lion-shield"
+    },
+    {
+      "src": "アイテム_紅の秘薬ポーション.jpeg",
+      "slug": "item-red-elixir"
+    },
+    {
+      "src": "アイテム_魔導師の蒼晶杖.jpeg",
+      "slug": "item-crystal-staff"
+    },
+    {
+      "src": "モンスター_キマイラ.jpeg",
+      "slug": "mon-chimera"
+    },
+    {
+      "src": "モンスター_グリフォン.jpeg",
+      "slug": "mon-griffon"
+    },
+    {
+      "src": "モンスター_スケルトンナイト.jpeg",
+      "slug": "mon-skeleton-knight"
+    },
+    {
+      "src": "モンスター_ストーンゴーレム.jpeg",
+      "slug": "mon-stone-golem"
+    },
+    {
+      "src": "モンスター_ヒュドラ.jpeg",
+      "slug": "mon-hydra"
+    },
+    {
+      "src": "モンスター_レッドドラゴン.jpeg",
+      "slug": "mon-red-dragon"
+    },
+    {
+      "src": "モンスター_荒ぶるユニコーン.jpeg",
+      "slug": "mon-unicorn"
+    },
+    {
+      "src": "人物_ドワーフの重装戦士.jpeg",
+      "slug": "ppl-dwarf-warrior"
+    },
+    {
+      "src": "人物_修道院の聖職者.jpeg",
+      "slug": "ppl-cleric"
+    },
+    {
+      "src": "人物_威厳の老王_玉座の間.jpeg",
+      "slug": "ppl-king-throne"
+    },
+    {
+      "src": "人物_威厳の老王_立ち姿.jpeg",
+      "slug": "ppl-king-standing"
+    },
+    {
+      "src": "人物_星読みの大魔導師.jpeg",
+      "slug": "ppl-stargazer"
+    },
+    {
+      "src": "人物_森の弓使い.jpeg",
+      "slug": "ppl-forest-archer"
+    },
+    {
+      "src": "人物_歴戦の小銃兵.jpeg",
+      "slug": "ppl-rifleman"
+    },
+    {
+      "src": "人物_疾風の女剣士.jpeg",
+      "slug": "ppl-swift-swordswoman"
+    },
+    {
+      "src": "人物_老王_書斎での謁見.jpeg",
+      "slug": "ppl-king-study"
+    },
+    {
+      "src": "人物_若き剣士_休息.jpeg",
+      "slug": "ppl-young-swordsman-rest"
+    },
+    {
+      "src": "人物_若き剣士_渾身の斬撃.jpeg",
+      "slug": "ppl-young-swordsman-strike"
+    },
+    {
+      "src": "energy.jpg",
+      "slug": "energy-flame",
+      "crop": [
+        0,
+        80,
+        1696,
+        1408
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "id": "monster-red-dragon",
+      "art": "mon-red-dragon",
+      "type": "horse",
+      "name": "レッドドラゴン",
+      "footer": "モンスター　RED DRAGON",
+      "cost": "3",
+      "run": "5",
+      "guard": "3",
+      "body": [
+        "射程　中",
+        "得意　火山・快晴",
+        "ブレス　勝利時、相手に追加で2ダメージ"
+      ]
+    },
+    {
+      "id": "monster-griffon",
+      "art": "mon-griffon",
+      "type": "horse",
+      "zoom": 1.58,
+      "name": "グリフォン",
+      "footer": "モンスター　GRIFFON",
+      "cost": "2",
+      "run": "3",
+      "guard": "1",
+      "body": [
+        "射程　中・遠",
+        "得意　断崖・快晴",
+        "飛行　バトル時、相手のブロック値-1"
+      ]
+    },
+    {
+      "id": "monster-stone-golem",
+      "art": "mon-stone-golem",
+      "type": "horse",
+      "name": "ストーンゴーレム",
+      "footer": "モンスター　STONE GOLEM",
+      "cost": "2",
+      "run": "3",
+      "guard": "2",
+      "body": [
+        "射程　中",
+        "得意　岩山・快晴",
+        "堅牢　ブロック時、ブロック値+2"
+      ]
+    },
+    {
+      "id": "monster-hydra",
+      "art": "mon-hydra",
+      "type": "horse",
+      "name": "ヒュドラ",
+      "footer": "モンスター　HYDRA",
+      "cost": "2",
+      "run": "3",
+      "guard": "2",
+      "body": [
+        "射程　中・遠",
+        "得意　沼地・曇天"
+      ]
+    },
+    {
+      "id": "monster-chimera",
+      "art": "mon-chimera",
+      "type": "horse",
+      "name": "キマイラ",
+      "footer": "モンスター　CHIMERA",
+      "cost": "3",
+      "run": "3",
+      "guard": "2",
+      "body": [
+        "射程　近・中",
+        "得意　荒野・快晴/嵐"
+      ]
+    },
+    {
+      "id": "monster-unicorn",
+      "art": "mon-unicorn",
+      "type": "horse",
+      "name": "荒ぶるユニコーン",
+      "footer": "モンスター　UNICORN",
+      "cost": "2",
+      "run": "3",
+      "guard": "1",
+      "body": [
+        "射程　中・遠",
+        "得意　森・快晴/曇天",
+        "癒やし　勝利時、自分のHPを2回復"
+      ]
+    },
+    {
+      "id": "monster-skeleton-knight",
+      "art": "mon-skeleton-knight",
+      "type": "horse",
+      "name": "スケルトンナイト",
+      "footer": "モンスター　SKELETON KNIGHT",
+      "cost": "1",
+      "run": "2",
+      "guard": "1",
+      "body": [
+        "射程　近",
+        "得意　古城・快晴/曇天"
+      ]
+    },
+    {
+      "id": "item-rune-sword",
+      "art": "item-rune-sword",
+      "type": "item",
+      "name": "古代のルーン大剣",
+      "footer": "アイテム",
+      "body": [
+        "自分のモンスターのバトル数を+1する"
+      ]
+    },
+    {
+      "id": "item-crystal-staff",
+      "art": "item-crystal-staff",
+      "type": "item",
+      "name": "魔導師の蒼晶杖",
+      "footer": "アイテム",
+      "body": [
+        "使用したモンスターのエナジー能力を使用できなくし、ブロック値がプラスされていたらその効果をなくす。ブロック値を-1する"
+      ]
+    },
+    {
+      "id": "item-red-elixir",
+      "art": "item-red-elixir",
+      "type": "item",
+      "name": "紅の秘薬ポーション",
+      "footer": "アイテム",
+      "body": [
+        "墓地からノーマルエナジーカードを1枚と、ゲームから除外されている自分のモンスターカードを1枚手札に戻してもよい"
+      ]
+    },
+    {
+      "id": "jockey-swift-swordswoman",
+      "art": "ppl-swift-swordswoman",
+      "type": "jockey",
+      "name": "疾風の女剣士",
+      "footer": "英雄",
+      "body": [
+        "自分のモンスターのバトル数を+1する。ブロック値を+1する"
+      ]
+    },
+    {
+      "id": "situation-star-grimoire",
+      "art": "item-star-grimoire",
+      "type": "situation",
+      "name": "星辰の魔導書",
+      "footer": "フィード",
+      "body": [
+        "天候を一段階良くする"
+      ]
+    },
+    {
+      "id": "energy",
+      "art": "energy-flame",
+      "type": "force",
+      "name": "エナジー",
+      "footer": "エナジー",
+      "body": [
+        "バトルのコストになる基本カード"
+      ],
+      "zoom": 1
+    }
+  ]
+}
